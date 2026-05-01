@@ -17,17 +17,14 @@ app.post('/process', upload.single('file'), async (req, res) => {
         const file = req.file;
         if (!file) return res.status(400).json({ error: 'No file uploaded' });
 
-        // 1. Upload ke Supabase
         const fileName = `data/${Date.now()}_${file.originalname}`;
         await supabase.storage.from('uploads').upload(fileName, file.buffer);
 
-        // 2. Kirim ke ML Colab lu
         const form = new FormData();
         form.append('file', file.buffer, { filename: file.originalname });
         const mlRes = await axios.post(ML_URL, form, { headers: form.getHeaders(), timeout: 90000 });
         const mlData = mlRes.data;
 
-        // 3. Minta Groq jelasin kayak contoh SS lu
         const prompt = `Kamu adalah AI Data Analyst expert. Buatkan penjelasan dari hasil analisa data ini dengan format persis seperti ini:
 
 SUMMARY
